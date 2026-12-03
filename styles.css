@@ -469,3 +469,4 @@ x-c.g { text-shadow: 0.7px 0.25px 0 color-mix(in srgb, currentColor 38%, transpa
 @media (max-width: 560px) { .casehead div:first-child b { white-space: nowrap; } }
 /* phones: the ribbon speckle is invisible at this size but costly to scroll */
 @media (max-width: 760px) { .sheet *, .tab-label { filter: none !important; } }
+@media (max-width: 560px) { .casehead { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } .casehead b { font-size: 12.5px; letter-spacing: 0; } .casehead div { padding: 6px 8px 5px; gap: 6px; } }
