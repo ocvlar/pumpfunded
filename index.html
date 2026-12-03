@@ -1,0 +1,119 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pumpfunded: who pump.fun pays</title>
+  <meta name="description" content="The callers pump.fun pays to push coins, and what happened to the coins.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=Rock+Salt&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- ink from a fabric ribbon: speckled, slightly rough edges, a little bleed into the paper -->
+  <filter id="ribbon" x="-2%" y="-12%" width="104%" height="124%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="5" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="0.55" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="1" seed="9" result="n2"/>
+    <feColorMatrix in="n2" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 3.25" result="mask"/>
+    <feComposite in="d" in2="mask" operator="in" result="speck"/>
+    <feGaussianBlur in="speck" stdDeviation="0.12"/>
+  </filter>
+</svg>
+
+<main class="desk">
+  <div class="folder">
+    <div class="folder__tab">FILE PF-0001 &middot; PUMP.FUN PAYOUTS</div>
+    <div class="folder__cover">
+      <div class="book" id="book">
+
+        <!-- ============ index page ============ -->
+        <section class="leaf" id="index-leaf" data-page="index">
+          <div class="face face--front">
+            <div class="sheet">
+              <div class="clip" aria-hidden="true"></div>
+              <i class="stain" aria-hidden="true"></i>
+              <header class="casehead">
+                <div><span>FILE NO.</span><b>PF-0001</b></div>
+                <div><span>RE</span><b>PUMP.FUN CALLOUT PAYOUTS</b></div>
+                <div><span>DATE</span><b id="updated"></b></div>
+              </header>
+
+              <div class="hero">
+                <div class="hero__text">
+                  <h1>Who pump.fun pays.</h1>
+                  <p class="dek">The callers pump.fun pays to push coins, and what happened to the coins.</p>
+                  <form class="search" id="lookup" autocomplete="off">
+                    <label class="sr-only" for="q">X handle or pump.fun username</label>
+                    <span class="search__at" aria-hidden="true">@</span>
+                    <input id="q" name="q" type="text" placeholder="handle" spellcheck="false">
+                    <button type="submit">OPEN FILE</button>
+                  </form>
+                  <p class="search__msg" id="search-msg" aria-live="polite"></p>
+                </div>
+                <div class="hero__art" data-mascot></div>
+              </div>
+
+              <h2 class="sec"><i>1.</i>SUMMARY</h2>
+              <dl class="facts">
+                <div><dt>Paid to callers, 30 days</dt><dd id="fig-paid">&mdash;</dd></div>
+                <div><dt>Accounts paid, 30 days</dt><dd id="fig-earners">&mdash;</dd></div>
+                <div><dt id="fig-alltime-l">Since launch, top callers</dt><dd id="fig-alltime">&mdash;</dd></div>
+                <div><dt>Of their calls now down</dt><dd class="red" id="fig-down">&mdash;</dd></div>
+              </dl>
+
+              <section class="subjects" id="subjects">
+                <div class="subjects__head">
+                  <h2 class="sec"><i>2.</i>SUBJECTS</h2>
+                  <input type="search" id="filter" placeholder="filter" aria-label="Filter subjects">
+                </div>
+                <p class="explain"><span class="red">Red</span> = share of the coins they called that now trade below the price when they called it. Click a column to sort, a name to open the file.</p>
+
+                <div class="table-scroll">
+                  <table class="ledger">
+                    <thead>
+                      <tr>
+                        <th class="num">No.</th>
+                        <th>Subject</th>
+                        <th class="num" data-sort="m"><button type="button">30d<span class="arrow"></span></button></th>
+                        <th class="num col-wk" data-sort="wk"><button type="button">7d<span class="arrow"></span></button></th>
+                        <th class="num col-d" data-sort="d"><button type="button">24h<span class="arrow"></span></button></th>
+                        <th class="num col-ra" data-sort="ra"><button type="button">Since launch<span class="arrow"></span></button></th>
+                        <th class="num" data-sort="dn"><button type="button">Down<span class="arrow"></span></button></th>
+                      </tr>
+                    </thead>
+                    <tbody id="ledger-body"></tbody>
+                  </table>
+                </div>
+                <div class="table-foot">
+                  <span id="ledger-count"></span>
+                  <button type="button" id="more" class="btn">MORE</button>
+                </div>
+              </section>
+
+              <footer class="notes">
+                <h2 class="sec"><i>3.</i>SOURCES</h2>
+                <p>Callout Rewards launched 13 Aug 2026. Payouts: pump.fun's public leaderboard, top 500 per window; since-launch totals via pumpbubble.fun. Calls: pumpbubble.fun, last 100 per caller. They show outcomes, not intent.</p>
+                <p><span id="collected"></span> Not affiliated with pump.fun.</p>
+              </footer>
+            </div>
+          </div>
+          <div class="face face--back" aria-hidden="true"><div class="sheet sheet--blank"></div></div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="cine" aria-hidden="true"><canvas class="dust"></canvas><i class="grain"></i></div>
+
+<script src="data/payroll.js"></script>
+<script src="share.js"></script>
+<script src="app.js"></script>
+<script src="mascot.js"></script>
+<script src="props.js"></script>
+</body>
+</html>
