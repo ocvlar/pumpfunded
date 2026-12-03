@@ -25,7 +25,7 @@
 
 <main class="desk">
   <div class="folder">
-    <div class="folder__tab">FILE PF-0001 &middot; PUMP.FUN PAYOUTS</div>
+    <div class="folder__tab"><span class="tab-label">FILE PF-0001 &middot; PUMP.FUN PAYOUTS</span></div>
     <div class="folder__cover">
       <div class="book" id="book">
 
@@ -93,8 +93,23 @@
                 </div>
               </section>
 
+              <section class="submit" id="submit">
+                <h2 class="sec"><i>3.</i>SUBMIT A NAME</h2>
+                <p class="explain">Know a caller pump.fun pays? Send the handle and what you have.</p>
+                <form class="tip" id="tip" novalidate>
+                  <label><span>X handle</span><input name="handle" required autocomplete="off" spellcheck="false" placeholder="@"></label>
+                  <label><span>pump.fun profile or wallet</span><input name="wallet" autocomplete="off" spellcheck="false"></label>
+                  <label class="tip__wide"><span>Evidence link</span><input name="link" type="url" autocomplete="off" spellcheck="false" placeholder="https://"></label>
+                  <label class="tip__wide"><span>What you know</span><textarea name="note" rows="4"></textarea></label>
+                  <div class="tip__foot">
+                    <p class="tip__msg" id="tip-msg" role="status"></p>
+                    <button type="submit" class="btn btn--solid">SEND BY EMAIL</button>
+                  </div>
+                </form>
+              </section>
+
               <footer class="notes">
-                <h2 class="sec"><i>3.</i>SOURCES</h2>
+                <h2 class="sec"><i>4.</i>SOURCES</h2>
                 <p>Callout Rewards launched 13 Aug 2026. Payouts: pump.fun's public leaderboard, top 500 per window; since-launch totals via pumpbubble.fun. Calls: pumpbubble.fun, last 100 per caller. They show outcomes, not intent.</p>
                 <p><span id="collected"></span> Not affiliated with pump.fun.</p>
               </footer>

@@ -2,7 +2,9 @@
 (function () {
   "use strict";
   const desk = document.querySelector(".desk");
-  if (!desk) return;
+  // the desk props only show on wide screens (see styles.css); on phones and
+  // tablets none of this is built, so nothing animates out of sight
+  if (!desk || !matchMedia("(min-width: 1241px)").matches) return;
 
   // Heavy glass ashtray, seen from above. The cigarette rests in the upper-right
   // notch: filter outside the bowl, burning end over it.

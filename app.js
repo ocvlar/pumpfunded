@@ -57,7 +57,7 @@
   // ---------- typewriter ink ----------
   // Each struck letter gets its own ink density and a hair of baseline drift,
   // seeded by position so the same page always types the same way.
-  const INK_SEL = "h1, h2, p, dt, dd, td, th, .casehead b, .casehead span, .label, .alias, .links a, .grid100-key span, .calls__big b, .calls__big span, .stamp, #ledger-count";
+  const INK_SEL = ".tab-label, label > span, h1, h2, p, dt, dd, td, th, .casehead b, .casehead span, .label, .alias, .links a, .grid100-key span, .calls__big b, .calls__big span, .stamp, #ledger-count";
   function inkify(root) {
     root.querySelectorAll(INK_SEL).forEach((el) => {
       if (el.dataset.inked) return;
@@ -167,7 +167,34 @@
   });
   renderLedger();
 
+  // ---------- submissions go to this address (empty: section hidden) ----------
+  const SUBMIT_TO = "";
+  const tip = document.getElementById("tip");
+  // no address yet: the section stays out of the page, and Sources keeps number 3
+  if (!SUBMIT_TO) {
+    document.getElementById("submit")?.remove();
+    const n = document.querySelector(".notes .sec i");
+    if (n) n.textContent = "3.";
+  }
   inkify(document.getElementById("index-leaf"));
+  inkify(document.querySelector(".folder__tab"));
+
+  // ---------- submissions: compose an email in the visitor's mail app ----------
+  if (tip && SUBMIT_TO) tip.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = new FormData(tip), msg = document.getElementById("tip-msg");
+    const handle = String(f.get("handle") || "").trim().replace(/^@*/, "@");
+    if (handle.length < 2) { msg.textContent = "Add the X handle."; tip.handle.focus(); return; }
+    const body = [
+      `X handle: ${handle}`,
+      `pump.fun profile or wallet: ${String(f.get("wallet") || "").trim() || "-"}`,
+      `Evidence: ${String(f.get("link") || "").trim() || "-"}`,
+      "",
+      String(f.get("note") || "").trim(),
+    ].join("\n");
+    location.href = `mailto:${SUBMIT_TO}?subject=${encodeURIComponent("Pumpfunded submission: " + handle)}&body=${encodeURIComponent(body)}`;
+    msg.textContent = "Your mail app should open with this filled in. Press send there.";
+  });
 
   // ---------- search ----------
   const msg = document.getElementById("search-msg");
