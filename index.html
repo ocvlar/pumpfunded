@@ -8,17 +8,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=Rock+Salt&display=swap" rel="stylesheet">
-  <script>
-    // mobile layout options, chosen with ?m=a|b|c while we compare them
-    (function () {
-      var m = new URLSearchParams(location.search).get("m");
-      if (!m) return;
-      document.documentElement.setAttribute("data-m", m);
-      if (m === "c" && innerWidth <= 1240 && !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches)
-        document.documentElement.classList.add("shot");
-      if (m === "a" && screen.width < 1240) document.querySelector('meta[name="viewport"]').content = "width=1280";
-    })();
-  </script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -46,6 +35,7 @@
             <div class="sheet">
               <div class="clip" aria-hidden="true"></div>
               <i class="stain" aria-hidden="true"></i>
+              <i class="stain stain--mug" aria-hidden="true"></i>
               <header class="casehead">
                 <div><span>FILE NO.</span><b>PF-0001</b></div>
                 <div><span>RE</span><b>PUMP.FUN CALLOUT PAYOUTS</b></div>

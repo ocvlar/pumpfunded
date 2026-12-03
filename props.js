@@ -4,11 +4,9 @@
   const desk = document.querySelector(".desk");
   // the desk props only show on wide screens (see styles.css); on phones and
   // tablets none of this is built, so nothing animates out of sight
-  const MODE = document.documentElement.getAttribute("data-m") || "";
-  const wide = matchMedia("(min-width: 1241px)").matches;
-  // phones get the desk only in the close-up layouts (b, c)
-  const close = !wide && (MODE === "b" || MODE === "c");
-  if (!desk || (!wide && !close)) return;
+  if (!desk) return;
+  // wide screens: the whole desk. Narrower: a close-up on the same desk.
+  const close = !matchMedia("(min-width: 1241px)").matches;
 
   // Heavy glass ashtray, seen from above. The cigarette rests in the upper-right
   // notch: filter outside the bowl, burning end over it.
@@ -395,21 +393,15 @@
   // l/r/t/b are px from the desk's edges; s is the scale.
   const mug2 = `<div class="mug-wrap">${mug}${coffee}</div>`;
   const closeItems = [
-    { cls: "prop--photos", l: -22, t: 6, s: 0.5, html: polaroid(chart("pump", 3), 3, -9, "-91%") + polaroid(figure(2), 12, 8, "@Cupseyy"), under: true },
+    { cls: "prop--photo", l: -22, t: 6, s: 0.5, rot: -9, html: polaroid(chart("pump", 3), 3, 0, "-91%"), under: true },
+    { cls: "prop--mug", l: 92, t: 30, s: 0.5, html: mug2 },
     { cls: "prop--ashtray", r: -12, t: 8, s: 0.5, html: `<div class="at-wrap">${ashtray}</div>` + smoke },
     { cls: "prop--photo", l: -120, t: 900, s: 0.5, rot: 10, html: polaroid(chart("rug", 7), 7, 0, ""), under: true },
     { cls: "prop--pencil", l: -14, t: 1500, s: 0.5, rot: -3, html: pencil, under: true },
     { cls: "prop--photo", r: -118, t: 2100, s: 0.5, rot: -8, html: polaroid(figure(4), 21, 0, ""), under: true },
-    { cls: "prop--mug", l: 6, b: 34, s: 0.5, html: mug2 },
-    { cls: "prop--pen", r: 70, b: 96, s: 0.5, rot: -20, html: pen },
-    { cls: "prop--matches", r: 14, b: 22, s: 0.5, rot: -14, html: matchbox + `<div class="match">${match}</div>` },
+    { cls: "prop--pen", l: 24, b: 92, s: 0.5, rot: -12, html: pen },
+    { cls: "prop--matches", r: 18, b: 30, s: 0.5, rot: -14, html: matchbox + `<div class="match">${match}</div>` },
   ];
-  // only seen in the opening shot (c), before the camera pushes in
-  if (MODE === "c") closeItems.push(
-    { cls: "prop--pen", l: -250, t: 420, s: 0.6, rot: -64, html: pen },
-    { cls: "prop--photo", r: -240, t: 380, s: 0.6, rot: 7, html: polaroid(chart("bleed", 11), 11, 0, "bled out") },
-    { cls: "prop--matches", l: -200, t: 160, s: 0.6, rot: 18, html: matchbox },
-  );
   if (close) {
     closeItems.forEach((it) => {
       const el = document.createElement("div");

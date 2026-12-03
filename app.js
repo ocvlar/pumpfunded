@@ -177,10 +177,7 @@
     if (n) n.textContent = "3.";
   }
   inkify(document.getElementById("index-leaf"));
-  // mobile option C: hold on the whole desk for a beat, then push in
-  if (document.documentElement.classList.contains("shot")) {
-    setTimeout(() => document.documentElement.classList.remove("shot"), 1100);
-  }
+
   inkify(document.querySelector(".folder__tab"));
 
   // ---------- submissions: compose an email in the visitor's mail app ----------
@@ -225,6 +222,7 @@
     return `<div class="sheet">
       <div class="clip" aria-hidden="true"></div>
       ${p.rank % 3 === 1 ? '<i class="stain stain--b" aria-hidden="true"></i>' : ""}
+      <i class="stain stain--mug" aria-hidden="true"></i>
       <header class="casehead">
         <div><span>FILE NO.</span><b>PF-0001 / ${String(p.rank).padStart(3, "0")}</b></div>
         <div><span>RE</span><b>${esc(who(p).toUpperCase())}</b></div>

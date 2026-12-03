@@ -325,6 +325,7 @@ x-c { display: inline-block; position: relative; }
   width: 230px; height: 230px; right: 4%; top: 540px; transform: rotate(24deg);
   background: url(img/coffee-ring.png) center / contain no-repeat; mix-blend-mode: multiply; opacity: 0.8;
 }
+.stain--mug { display: none; }
 .stain--b { right: auto; left: 52%; top: auto; bottom: 120px; transform: rotate(-70deg); width: 210px; height: 210px; opacity: 0.55; }
 
 /* rubber stamp: uneven ink */
@@ -471,25 +472,21 @@ x-c.g { text-shadow: 0.7px 0.25px 0 color-mix(in srgb, currentColor 38%, transpa
 @media (max-width: 760px) { .sheet *, .tab-label { filter: none !important; } }
 @media (max-width: 560px) { .casehead { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } .casehead b { font-size: 12.5px; letter-spacing: 0; } .casehead div { padding: 6px 8px 5px; gap: 6px; } }
 
-/* ---------- mobile options (compare with ?m=a|b|c) ---------- */
+/* ---------- narrower screens: a close-up on the desk around a full-width file ---------- */
 @media (max-width: 1240px) {
-  /* B and C: close-up on the desk around a full-width file */
-  html[data-m="b"], html[data-m="c"] { overflow-x: hidden; }
-  html[data-m="b"] body, html[data-m="c"] body { overflow-x: hidden; background-size: 1100px auto; }
-  html[data-m="b"] .desk, html[data-m="c"] .desk { padding: 150px 24px 230px; }
-  html[data-m="b"] .props, html[data-m="c"] .props { display: block; }
-  html[data-m="b"] .prop--mug, html[data-m="c"] .prop--mug { filter: drop-shadow(-1px 1.5px 1px rgba(8,4,0,.6)) drop-shadow(-5px 8px 6px rgba(10,5,0,.5)); }
-  html[data-m="b"] .cine::before, html[data-m="c"] .cine::before {
-    background: radial-gradient(ellipse 75% 70% at 50% 42%, transparent 40%, rgba(6, 3, 1, 0.45) 72%, rgba(3, 1, 0, 0.8) 100%);
-  }
-  /* C: opens on the whole desk, then the camera pushes in */
-  html[data-m="c"] .props { overflow: visible; }
-  html[data-m="c"] .desk { transform-origin: 50% 0; transition: transform 2.2s cubic-bezier(0.5, 0, 0.15, 1); }
-  html[data-m="c"].shot .desk { transform: translateY(70px) scale(0.5); }
+  html, body { overflow-x: hidden; }
+  body { background-size: 1100px auto; }
+  .desk { padding: 150px 24px 230px; }
+  .props { display: block; }
+  .prop--mug { filter: drop-shadow(-1px 1.5px 1px rgba(8, 4, 0, 0.6)) drop-shadow(-5px 8px 6px rgba(10, 5, 0, 0.5)) !important; }
+  .cine::before { background: radial-gradient(ellipse 75% 70% at 50% 42%, transparent 40%, rgba(6, 3, 1, 0.45) 72%, rgba(3, 1, 0, 0.8) 100%) !important; }
+  /* the ring the mug left on the paper before it was moved */
+  .stain--mug { display: block; left: 66px; right: auto; top: 12px; bottom: auto; width: 88px; height: 88px; transform: rotate(32deg); opacity: 1; }
+  .clip { left: auto !important; right: 26px; }
 }
 @media (max-width: 560px) {
-  html[data-m="b"] .desk, html[data-m="c"] .desk { padding-left: 18px; padding-right: 18px; }
-  html[data-m="b"] .sheet, html[data-m="c"] .sheet { padding-left: 14px; padding-right: 14px; }
-  html[data-m="b"] .ledger td, html[data-m="c"] .ledger td { font-size: 14px; }
-  html[data-m="b"] .ledger th, html[data-m="c"] .ledger th { font-size: 12px; }
+  .desk { padding-left: 18px; padding-right: 18px; }
+  .sheet { padding-left: 14px; padding-right: 14px; }
+  .ledger td { font-size: 14px; }
+  .ledger th { font-size: 12px; }
 }
