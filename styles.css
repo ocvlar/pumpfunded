@@ -345,7 +345,7 @@ body { overflow-x: hidden; }
 /* the lamp is above the middle of the desk: shadows fall outward */
 /* lamp above the file: shadows fall away from it. A tight contact shadow plus a soft cast one. */
 .props .prop { filter: drop-shadow(-1px 1.5px 1px rgba(8, 4, 0, 0.6)) drop-shadow(-9px 14px 9px rgba(10, 5, 0, 0.5)); }
-.props .prop--ashtray, .props .prop--mug, .props .prop--pencil, .props .prop--matches, .props [style*="50% + 550px"] {
+.props .prop--ashtray, .props .prop--mug, .props .prop--pencil, .props .prop--matches, .props [style*="50% + 550px"], .props .prop--R {
   filter: drop-shadow(8px 12px 7px rgba(10, 5, 0, 0.55)) drop-shadow(2px 3px 2px rgba(10, 5, 0, 0.4));
 }
 .prop--photos svg + svg { margin-left: -120px; margin-top: 70px; }
@@ -470,3 +470,26 @@ x-c.g { text-shadow: 0.7px 0.25px 0 color-mix(in srgb, currentColor 38%, transpa
 /* phones: the ribbon speckle is invisible at this size but costly to scroll */
 @media (max-width: 760px) { .sheet *, .tab-label { filter: none !important; } }
 @media (max-width: 560px) { .casehead { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } .casehead b { font-size: 12.5px; letter-spacing: 0; } .casehead div { padding: 6px 8px 5px; gap: 6px; } }
+
+/* ---------- mobile options (compare with ?m=a|b|c) ---------- */
+@media (max-width: 1240px) {
+  /* B and C: close-up on the desk around a full-width file */
+  html[data-m="b"], html[data-m="c"] { overflow-x: hidden; }
+  html[data-m="b"] body, html[data-m="c"] body { overflow-x: hidden; background-size: 1100px auto; }
+  html[data-m="b"] .desk, html[data-m="c"] .desk { padding: 150px 24px 230px; }
+  html[data-m="b"] .props, html[data-m="c"] .props { display: block; }
+  html[data-m="b"] .prop--mug, html[data-m="c"] .prop--mug { filter: drop-shadow(-1px 1.5px 1px rgba(8,4,0,.6)) drop-shadow(-5px 8px 6px rgba(10,5,0,.5)); }
+  html[data-m="b"] .cine::before, html[data-m="c"] .cine::before {
+    background: radial-gradient(ellipse 75% 70% at 50% 42%, transparent 40%, rgba(6, 3, 1, 0.45) 72%, rgba(3, 1, 0, 0.8) 100%);
+  }
+  /* C: opens on the whole desk, then the camera pushes in */
+  html[data-m="c"] .props { overflow: visible; }
+  html[data-m="c"] .desk { transform-origin: 50% 0; transition: transform 2.2s cubic-bezier(0.5, 0, 0.15, 1); }
+  html[data-m="c"].shot .desk { transform: translateY(70px) scale(0.5); }
+}
+@media (max-width: 560px) {
+  html[data-m="b"] .desk, html[data-m="c"] .desk { padding-left: 18px; padding-right: 18px; }
+  html[data-m="b"] .sheet, html[data-m="c"] .sheet { padding-left: 14px; padding-right: 14px; }
+  html[data-m="b"] .ledger td, html[data-m="c"] .ledger td { font-size: 14px; }
+  html[data-m="b"] .ledger th, html[data-m="c"] .ledger th { font-size: 12px; }
+}
