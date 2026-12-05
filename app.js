@@ -527,6 +527,62 @@
     shadow.firstChild.style.transform = `translateY(${(y - 4).toFixed(1)}px) scaleY(${((w + 4) / 300).toFixed(4)})`;
   }
 
+  // ---------- page sound ----------
+  // Synthesised, no file: grainy noise filtered and shaped to the turn.
+  // Browsers only allow audio after a gesture, so it starts on the first one.
+  let actx = null, noise = null;
+  function audio() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!actx) {
+      actx = new AC();
+      const len = Math.floor(actx.sampleRate * 1.5);
+      noise = actx.createBuffer(1, len, actx.sampleRate);
+      const d = noise.getChannelData(0);
+      // paper is crackle, not hiss: short random crinkles over a quiet bed
+      let burst = 0;
+      for (let i = 0; i < len; i++) {
+        if (Math.random() < 0.004) burst = Math.max(burst, 0.4 + Math.random() * 0.8);
+        burst *= 0.985;
+        d[i] = (Math.random() * 2 - 1) * (0.04 + burst);
+      }
+    }
+    if (actx.state === "suspended") actx.resume();
+  }
+  addEventListener("pointerdown", audio, { once: true, capture: true });
+  addEventListener("keydown", audio, { once: true, capture: true });
+
+  function rustle(ms) {
+    if (!actx) return;
+    const t = actx.currentTime + 0.03, s = ms / 1000;
+    const out = actx.createGain();
+    out.gain.value = 0.6;
+    // take the top off: that's where the hiss lives
+    const tone = actx.createBiquadFilter();
+    tone.type = "lowpass";
+    tone.frequency.value = 3800;
+    out.connect(tone).connect(actx.destination);
+    const layer = (at, len, type, f0, f1, q, peak) => {
+      const src = actx.createBufferSource();
+      src.buffer = noise;
+      const f = actx.createBiquadFilter();
+      f.type = type;
+      f.Q.value = q;
+      f.frequency.setValueAtTime(f0, at);
+      f.frequency.exponentialRampToValueAtTime(f1, at + len);
+      const g = actx.createGain();
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(peak, at + len * 0.3);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+      src.connect(f).connect(g).connect(out);
+      src.start(at, Math.random() * 0.4, len + 0.05);
+    };
+    layer(t, s * 0.22, "bandpass", 1600, 2400, 0.9, 0.35);          // the edge peels off the stack
+    layer(t + s * 0.12, s * 0.5, "bandpass", 450, 1300, 0.7, 0.6);  // the sheet swinging over
+    layer(t + s * 0.7, s * 0.06, "bandpass", 1100, 700, 1.0, 0.5);  // it slaps down
+    layer(t + s * 0.7, s * 0.16, "lowpass", 500, 180, 0.7, 0.7);    // and settles
+  }
+
   function turn(next, direction) {
     const old = current;
     if (old === next) return Promise.resolve();
@@ -555,6 +611,7 @@
     book.appendChild(T.tn);
 
     window.__pfTurning = true;
+    rustle(TURN_MS);
     return new Promise((res) => {
       let t0 = 0;
       const frame = (now) => {
