@@ -130,6 +130,23 @@
     ctx.fillStyle = C.ink2; ctx.font = `400 34px ${SERIF}`;
     ctx.fillText(allTime ? "paid by pump.fun since Aug 2026." : "paid by pump.fun in 30 days.", M, 400);
 
+    // what following them did to you, set against what they were paid
+    if (p.hold != null && p.hold < 1) {
+      const worth = p.hold < 0.01 ? "<$1" : "$" + Math.round(p.hold * 100);
+      const lead = "$100 on their typical call is now ";
+      let size = 30;
+      const fit = () => {
+        ctx.font = `400 ${size}px ${SERIF}`; const a = ctx.measureText(lead).width;
+        ctx.font = `700 ${size}px ${SERIF}`; return a + ctx.measureText(worth + ".").width;
+      };
+      while (fit() > 700 && size > 20) size--;
+      ctx.font = `400 ${size}px ${SERIF}`; ctx.fillStyle = C.ink2;
+      ctx.fillText(lead, M, 450);
+      const leadW = ctx.measureText(lead).width;
+      ctx.font = `700 ${size}px ${SERIF}`; ctx.fillStyle = C.red;
+      ctx.fillText(worth + ".", M + leadW, 450);
+    }
+
     stamp(ctx, "PAID", Math.min(M + numW + 80, 700), 238, -0.1);
 
     // illustration
@@ -141,7 +158,7 @@
 
     // stats row
     const stats = p.up != null
-      ? [["30 days", short(p.m)], ["Hit 2x", p.h2 + "%"], ["Calls down", (100 - p.up) + "%"], ["Median now", p.hold + "x"]]
+      ? [["30 days", short(p.m)], ["Hit 2x", p.h2 + "%"], ["Calls down", (100 - p.up) + "%"], p.hold < 1 && p.pk != null ? ["Median peak", p.pk + "x"] : ["Median now", p.hold + "x"]]
       : [["30 days", short(p.m)], ["7 days", short(p.wk)], ["Payouts", String(p.n ?? "—")], ["Rank", opts.rank ? "#" + opts.rank : "—"]];
     const top = 488, colW = (W - 2 * M) / 4;
     ctx.fillStyle = C.ink; ctx.fillRect(M, top, W - 2 * M, 2);

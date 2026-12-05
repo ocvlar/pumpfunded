@@ -294,7 +294,8 @@
 
   function shareText(p) {
     const paid = p.ra ? `${usdShort(p.ra)} by pump.fun since August` : `${usdShort(p.m || p.wk || p.d)} by pump.fun this month`;
-    return `${who(p)} has been paid ${paid}.${p.dn != null ? ` ${p.dn}% of the coins they called are now below the call price.` : ""}`;
+    const worth = p.hold != null && p.hold < 1 ? (p.hold < 0.01 ? "under $1" : "$" + Math.round(p.hold * 100)) : null;
+    return `${who(p)} has been paid ${paid}.${p.dn != null ? ` ${p.dn}% of the coins they called are now below the call price.` : ""}${worth ? ` $100 on their typical call is now ${worth}.` : ""}`;
   }
 
   // ---------- page turning ----------
