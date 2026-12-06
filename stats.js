@@ -3,6 +3,8 @@
   var NS = "wdpf-c6ade9806c63";
   var BASE = "https://abacus.jasoncameron.dev";
   var DAYS = 14;
+  var CACHE_KEY = "wdpf_stats_cache_v1";
+  var CACHE_MS = 30000;
 
   function dayKey(d) {
     var m = String(d.getMonth() + 1);
@@ -21,7 +23,7 @@
     return value == null ? "—" : value.toLocaleString();
   }
 
-  function render(days, values) {
+  function render(days, values, at) {
     var visitors = values[0];
     var views = values[1];
     var todayVisitors = values[2];
@@ -71,7 +73,7 @@
     document.getElementById("average").textContent =
       "14-day average: " + (known.length ? (sum / days.length).toFixed(1) : "—") + " views/day";
     document.getElementById("updated").textContent =
-      "Updated " + new Date().toLocaleString();
+      "Updated " + new Date(at || Date.now()).toLocaleString();
 
     if (visitors == null && views == null) {
       document.getElementById("status").textContent = "Couldn't reach the counter service. Refresh to try again.";
@@ -87,6 +89,18 @@
     days.push(dayKey(d));
   }
   var today = days[days.length - 1];
+  var dayList = days.join(",");
+
+  // A full load costs 17 API calls; the service allows 30 per 10 seconds.
+  // Caching for 30s keeps an impatient refresh from tripping the limit.
+  var cached = null;
+  try {
+    cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
+  } catch (e) {}
+  if (cached && cached.days === dayList && cached.values && Date.now() - cached.at < CACHE_MS) {
+    render(days, cached.values, cached.at);
+    return;
+  }
 
   Promise.all(
     [get("visitors"), get("views"), get("visitors-" + today)].concat(
@@ -94,5 +108,8 @@
     )
   ).then(function (values) {
     render(days, values);
+    try {
+      sessionStorage.setItem(CACHE_KEY, JSON.stringify({ days: dayList, at: Date.now(), values: values }));
+    } catch (e) {}
   });
 })();
