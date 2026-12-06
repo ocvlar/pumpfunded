@@ -132,8 +132,9 @@
         ({ p, pos }) => `<tr data-k="${esc(slug(p))}">
         <td class="num n">${String(pos).padStart(2, "0")}</td>
         <td class="who"><a href="#${encodeURIComponent(slug(p))}">${esc(who(p))}</a>${p.x ? `<span class="sub">${esc(p.u)}</span>` : ""}</td>
-        ${money("m", p.m)}${money("wk", p.wk, "col-wk")}${money("d", p.d, "col-d")}
+        ${money("m", p.m)}
         <td class="num col-ra${sortKey === "ra" ? " is-sort" : ""}${p.ra == null ? " dim" : ""}">${usdShort(p.ra)}</td>
+        ${money("wk", p.wk, "col-wk")}${money("d", p.d, "col-d")}
         <td class="num${p.dn == null ? " dim" : " down"}">${p.dn == null ? "—" : p.dn + "%"}</td>
       </tr>`
       )
