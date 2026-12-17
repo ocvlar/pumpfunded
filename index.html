@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=Rock+Salt&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261217c">
+  <link rel="stylesheet" href="styles.css?v=20261217d">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -67,15 +67,16 @@
 
               <section class="subjects" id="subjects">
                 <div class="subjects__head">
-                  <h2 class="sec"><i>2.</i>SUBJECTS</h2>
+                  <h2 class="sec"><i>2.</i><span class="vs-off">SUBJECTS</span><span class="vs-on">CALLOUTS VS. TRADER PNL</span></h2>
                   <div class="subjects__tools"><button type="button" id="vs" class="btn" aria-pressed="false">VS FOMO</button><input type="search" id="filter" placeholder="filter" aria-label="Filter subjects"></div>
                 </div>
-                <p class="explain vs-on">Callouts paid vs. FOMO&#39;s top traders by 30-day PnL, rank for rank (<a href="https://fomoradar.io/leaderboard/30d" target="_blank" rel="noopener">FomoRadar</a><span id="fomo-asof"></span>).</p>
+                <p class="explain vs-on">Rank for rank: what pump.fun paid its callers vs. what FOMO&#39;s top traders made trading, 30 days (<a href="https://fomoradar.io/leaderboard/30d" target="_blank" rel="noopener">FomoRadar</a><span id="fomo-asof"></span>).</p>
                 <p class="explain vs-off"><span class="red">Red</span> = share of the coins they called that now trade below the price when they called it. Click a column to sort, a name to open the file.</p>
 
                 <div class="table-scroll">
                   <table class="ledger">
                     <thead>
+                      <tr class="vs-group"><th colspan="3">pump.fun callouts</th><th colspan="2" class="sep">FOMO traders</th></tr>
                       <tr>
                         <th class="num">No.</th>
                         <th>Subject</th>
@@ -83,7 +84,7 @@
                         <th class="num col-ra" data-sort="ra"><button type="button">ATH<span class="arrow"></span></button></th>
                         <th class="num col-wk" data-sort="wk"><button type="button">7d<span class="arrow"></span></button></th>
                         <th class="num col-d" data-sort="d"><button type="button">24h<span class="arrow"></span></button></th>
-                        <th class="col-fomo">FOMO trader</th>
+                        <th class="col-fomo sep">Trader</th>
                         <th class="num col-fomo">PnL 30d</th>
                         <th class="num col-dn" data-sort="dn"><button type="button">Down<span class="arrow"></span></button></th>
                       </tr>
@@ -132,7 +133,7 @@
 <script src="data/payroll.js?v=20261217b"></script>
 <script src="data/fomo.js?v=20261217b"></script>
 <script src="share.js?v=20261217b"></script>
-<script src="app.js?v=20261217c"></script>
+<script src="app.js?v=20261217d"></script>
 <script src="mascot.js?v=20261217b"></script>
 <script src="props.js?v=20261217b"></script>
 <script src="analytics.js?v=20261217b"></script>

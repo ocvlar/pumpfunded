@@ -130,8 +130,8 @@
   const signed = (n) => (n == null ? "—" : (n < 0 ? "−" : "+") + usdShort(Math.abs(n)));
   const fomoCells = (p) => {
     const f = fomoAt.get(p.rank);
-    if (!f) return `<td class="col-fomo dim">—</td><td class="num col-fomo dim">—</td>`;
-    return `<td class="col-fomo"><a href="https://fomoradar.io/traders/${encodeURIComponent(f.h)}" target="_blank" rel="noopener">@${esc(f.h)}</a></td><td class="num col-fomo${f.pnl < 0 ? " down" : ""}">${signed(f.pnl)}</td>`;
+    if (!f) return `<td class="col-fomo sep dim">—</td><td class="num col-fomo dim">—</td>`;
+    return `<td class="col-fomo sep"><a href="https://fomoradar.io/traders/${encodeURIComponent(f.h)}" target="_blank" rel="noopener">@${esc(f.h)}</a></td><td class="num col-fomo${f.pnl < 0 ? " down" : ""}">${signed(f.pnl)}</td>`;
   };
   const ledgerEl = document.querySelector(".ledger");
   const vsBtn = document.getElementById("vs");
