@@ -103,4 +103,10 @@ try {
   writeFileSync("data/fomo.js", "window.FOMO = " + JSON.stringify({ asof: new Date().toISOString(), snap, rows }) + ";\n");
   console.log(`FOMO: ${rows.length} traders`);
 } catch (e) { console.warn("FOMO skipped: " + e.message); }
+// New data each day: bump the version on the data script links so browsers fetch it.
+try {
+  const v = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  const html = readFileSync("index.html", "utf8");
+  writeFileSync("index.html", html.replace(/(src="data\/\w+\.js)(\?v=[^"]*)?"/g, `$1?v=${v}"`));
+} catch (e) { console.warn("version bump skipped: " + e.message); }
 process.exit(0);
