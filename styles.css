@@ -490,3 +490,13 @@ x-c.g { text-shadow: 0.7px 0.25px 0 color-mix(in srgb, currentColor 38%, transpa
   .ledger td { font-size: 14px; }
   .ledger th { font-size: 12px; }
 }
+
+/* ---------- vs. FOMO ---------- */
+.subjects__tools { display: flex; align-items: end; gap: 14px; }
+.ledger .col-fomo, .subjects .vs-on { display: none; }
+.ledger.is-vs .col-fomo { display: table-cell; }
+.ledger.is-vs :is(.col-ra, .col-wk, .col-d, .col-dn) { display: none; }
+.subjects.is-vs .vs-on { display: block; }
+.subjects.is-vs .vs-off { display: none; }
+.ledger td.col-fomo:not(.num) { color: var(--ink-3); }
+.ledger.is-vs th:not(.col-fomo) button { pointer-events: none; }

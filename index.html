@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -68,9 +68,10 @@
               <section class="subjects" id="subjects">
                 <div class="subjects__head">
                   <h2 class="sec"><i>2.</i>SUBJECTS</h2>
-                  <input type="search" id="filter" placeholder="filter" aria-label="Filter subjects">
+                  <div class="subjects__tools"><button type="button" id="vs" class="btn" aria-pressed="false">VS FOMO</button><input type="search" id="filter" placeholder="filter" aria-label="Filter subjects"></div>
                 </div>
-                <p class="explain"><span class="red">Red</span> = share of the coins they called that now trade below the price when they called it. Click a column to sort, a name to open the file.</p>
+                <p class="explain vs-on">Same-rank FOMO trader by 30-day trading profit (<a href="https://fomoradar.io/leaderboard/30d" target="_blank" rel="noopener">FomoRadar</a><span id="fomo-asof"></span>). FOMO doesn't publish creator payouts.</p>
+                <p class="explain vs-off"><span class="red">Red</span> = share of the coins they called that now trade below the price when they called it. Click a column to sort, a name to open the file.</p>
 
                 <div class="table-scroll">
                   <table class="ledger">
@@ -82,7 +83,9 @@
                         <th class="num col-ra" data-sort="ra"><button type="button">ATH<span class="arrow"></span></button></th>
                         <th class="num col-wk" data-sort="wk"><button type="button">7d<span class="arrow"></span></button></th>
                         <th class="num col-d" data-sort="d"><button type="button">24h<span class="arrow"></span></button></th>
-                        <th class="num" data-sort="dn"><button type="button">Down<span class="arrow"></span></button></th>
+                        <th class="col-fomo">FOMO</th>
+                        <th class="num col-fomo">FOMO 30d</th>
+                        <th class="num col-dn" data-sort="dn"><button type="button">Down<span class="arrow"></span></button></th>
                       </tr>
                     </thead>
                     <tbody id="ledger-body"></tbody>
@@ -111,7 +114,7 @@
 
               <footer class="notes">
                 <h2 class="sec"><i>4.</i>SOURCES</h2>
-                <p>Callout Rewards launched 13 Aug 2026. Payouts: pump.fun's public leaderboard, top 500 per window; since-launch totals via pumpbubble.fun. Calls: pumpbubble.fun, last 100 per caller. They show outcomes, not intent.</p>
+                <p>Callout Rewards launched 13 Aug 2026. Payouts: pump.fun's public leaderboard, top 500 per window; since-launch totals via pumpbubble.fun. FOMO: fomoradar.io. Calls: pumpbubble.fun, last 100 per caller. They show outcomes, not intent.</p>
                 <p><span id="collected"></span> Not affiliated with pump.fun.</p>
               </footer>
             </div>
@@ -127,6 +130,7 @@
 <div class="cine" aria-hidden="true"><canvas class="dust"></canvas><i class="grain"></i></div>
 
 <script src="data/payroll.js"></script>
+<script src="data/fomo.js"></script>
 <script src="share.js"></script>
 <script src="app.js"></script>
 <script src="mascot.js"></script>

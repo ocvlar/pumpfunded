@@ -54,6 +54,7 @@
   }
   document.getElementById("collected").textContent = `Data from ${dataDate}.`;
 
+
   // ---------- typewriter ink ----------
   // Each struck letter gets its own ink density and a hair of baseline drift,
   // seeded by position so the same page always types the same way.
@@ -123,6 +124,32 @@
     return list;
   }
 
+  // FOMO trader at the same 30-day rank (FomoRadar's board of trading profit).
+  const F = window.FOMO || { rows: [] };
+  const fomoAt = new Map(F.rows.map((r) => [r.r, r]));
+  const signed = (n) => (n == null ? "—" : (n < 0 ? "−" : "+") + usdShort(Math.abs(n)));
+  const fomoCells = (p) => {
+    const f = fomoAt.get(p.rank);
+    if (!f) return `<td class="col-fomo dim">—</td><td class="num col-fomo dim">—</td>`;
+    return `<td class="col-fomo"><a href="https://fomoradar.io/traders/${encodeURIComponent(f.h)}" target="_blank" rel="noopener">@${esc(f.h)}</a></td><td class="num col-fomo${f.pnl < 0 ? " down" : ""}">${signed(f.pnl)}</td>`;
+  };
+  const ledgerEl = document.querySelector(".ledger");
+  const vsBtn = document.getElementById("vs");
+  if (!F.rows.length) vsBtn.hidden = true;
+  vsBtn.addEventListener("click", () => {
+    const on = !ledgerEl.classList.contains("is-vs");
+    ledgerEl.classList.toggle("is-vs", on);
+    document.getElementById("subjects").classList.toggle("is-vs", on);
+    vsBtn.setAttribute("aria-pressed", String(on));
+    vsBtn.classList.toggle("btn--solid", on);
+    if (on) { sortKey = "m"; dir = -1; }
+    limit = PAGE;
+    renderLedger();
+  });
+  if (/[?&]vs\b/.test(location.search) && F.rows.length) vsBtn.click();
+
+  if (F.snap) document.getElementById("fomo-asof").textContent = `, ${F.snap}`;
+
   function renderLedger() {
     const list = rows();
     const shown = list.slice(0, limit);
@@ -135,7 +162,8 @@
         ${money("m", p.m)}
         <td class="num col-ra${sortKey === "ra" ? " is-sort" : ""}${p.ra == null ? " dim" : ""}">${usdShort(p.ra)}</td>
         ${money("wk", p.wk, "col-wk")}${money("d", p.d, "col-d")}
-        <td class="num${p.dn == null ? " dim" : " down"}">${p.dn == null ? "—" : p.dn + "%"}</td>
+        ${fomoCells(p)}
+        <td class="num col-dn${p.dn == null ? " dim" : " down"}">${p.dn == null ? "—" : p.dn + "%"}</td>
       </tr>`
       )
       .join("");
