@@ -490,21 +490,3 @@ x-c.g { text-shadow: 0.7px 0.25px 0 color-mix(in srgb, currentColor 38%, transpa
   .ledger td { font-size: 14px; }
   .ledger th { font-size: 12px; }
 }
-
-/* ---------- vs. FOMO ---------- */
-.subjects__tools { display: flex; align-items: end; gap: 14px; }
-.ledger .col-fomo, .ledger .vs-group, .subjects .vs-on { display: none; }
-.subjects.is-vs .vs-on { display: revert; }
-.subjects.is-vs .vs-off { display: none; }
-.ledger.is-vs .col-fomo { display: table-cell; }
-.ledger.is-vs .vs-group { display: table-row; }
-.ledger.is-vs :is(.col-ra, .col-wk, .col-d, .col-dn, .sub) { display: none; }
-.ledger.is-vs th:not(.col-fomo) button { pointer-events: none; }
-.ledger .vs-group th {
-  padding: 0 10px 8px 0; border-bottom: 0; text-align: left;
-  font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); font-weight: 700;
-}
-.ledger.is-vs .sep { border-left: 2px solid var(--ink); padding-left: 18px; }
-.ledger.is-vs td.col-fomo a { text-decoration: none; }
-.ledger.is-vs td.col-fomo a:hover { text-decoration: underline; }
-.ledger td.col-fomo:not(.num) { font-weight: 700; color: var(--ink-2); }

@@ -84,25 +84,6 @@ const out = {
 writeFileSync(FILE, "window.PAYROLL = " + JSON.stringify(out) + ";\n");
 console.log(`${people.length} recipients, 30d $${Math.round(out.totals["1m"].paid).toLocaleString("en-US")}, ${fresh} new handles looked up`);
 
-// FOMO: FomoRadar's 30-day board (trading profit; FOMO publishes no creator payouts).
-try {
-  const html = await (await fetch("https://fomoradar.io/leaderboard/30d", { headers: { "user-agent": UA } })).text();
-  const amt = (t) => {
-    const m = t.replace(/&#43;/g, "+").replace(/[−–]/g, "-").match(/([+-]?)\$([\d.,]+)([KMB]?)/);
-    if (!m) return null;
-    return (m[1] === "-" ? -1 : 1) * parseFloat(m[2].replace(/,/g, "")) * ({ K: 1e3, M: 1e6, B: 1e9 }[m[3]] || 1);
-  };
-  const rows = [];
-  for (const tr of html.split("<tr>").slice(1)) {
-    const r = tr.match(/class="num rank">(\d+)</), h = tr.match(/href="\/traders\/([^"]+)"/);
-    const cells = [...tr.matchAll(/<td class="num[^"]*">([^<]*)</g)].map((c) => c[1]);
-    if (r && h && cells.length > 1) rows.push({ r: +r[1], h: decodeURIComponent(h[1]), pnl: amt(cells[1]) });
-  }
-  if (rows.length < 20) throw new Error(`only ${rows.length} FOMO rows`);
-  const snap = (html.match(/Snapshot:\s*(\d{1,2} \w{3} \d{4})/) || [])[1] || null;
-  writeFileSync("data/fomo.js", "window.FOMO = " + JSON.stringify({ asof: new Date().toISOString(), snap, rows }) + ";\n");
-  console.log(`FOMO: ${rows.length} traders`);
-} catch (e) { console.warn("FOMO skipped: " + e.message); }
 // New data each day: bump the version on the data script links so browsers fetch it.
 try {
   const v = new Date().toISOString().slice(0, 10).replace(/-/g, "");
