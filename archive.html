@@ -29,8 +29,6 @@
 .tools input { width: 180px; max-width: 50%; font-size: 15px; padding: 6px 2px; border: 0; border-bottom: 2px solid var(--ink); background: none; color: var(--ink); }
 .ledger tbody tr { cursor: default; }
 .ledger td.who.anon { font-weight: 400; }
-.pads { list-style: none; margin: 0; padding: 0; columns: 4 170px; column-gap: 28px; }
-.pads li { padding: 7px 0; border-bottom: 1px dashed var(--rule); break-inside: avoid; }
 .ledger tr.grp th { padding-top: 26px; text-align: left; letter-spacing: .1em; font-size: 12px; }
 .ledger tr.grp:first-child th { padding-top: 6px; }
 .lock { max-width: 1100px; margin: 0 auto; display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
@@ -92,7 +90,7 @@ const VAULT = (() => {
 })();
 (function () {
   const form = document.getElementById("lock"), msg = form.querySelector("p");
-  const go = async () => { form.remove(); await Promise.all(["archive", "partners", "launchpads", "archive-new"].map(VAULT.run)); start(); };
+  const go = async () => { form.remove(); await Promise.all(["archive", "partners", "archive-new"].map(VAULT.run)); start(); };
   VAULT.unlock(null).then((ok) => ok && go());
   form.addEventListener("submit", async (e) => {
     e.preventDefault(); msg.textContent = "";
@@ -111,19 +109,6 @@ function start() {
     "2026-12": "\u201cby\u201d = first seen on that date, may have started a few days earlier.",
     "2026-08": "First payout 25 Aug."
   };
-  const L = window.LAUNCHPADS, seen = new Set();
-  L.rows = L.rows.filter((r) => { const k = r.n.toLowerCase().replace(/[^a-z0-9]/g, ""); return !seen.has(k) && seen.add(k); });
-  const fresh = L.rows.filter((r) => r.d).length;
-  const pads = `<section class="folder month" id="m-launchpads"><button type="button" aria-expanded="false" data-m="launchpads">
-      <div class="folder__tab"><span class="tab-label">LAUNCHPADS</span></div>
-      <div class="folder__cover"><div class="front"><span>${L.rows.length} onboarded</span><span>${fresh ? fresh + " new" : "none new since " + day(L.since)}</span></div></div></button></section>`;
-  function padSheet() {
-    const sheet = document.createElement("div");
-    sheet.className = "sheet";
-    sheet.innerHTML = `<h2 class="sec" style="margin:0 0 10px">LAUNCHPADS</h2><p class="explain">Launchpads built into pump.fun's app. Tracked since ${day(L.since)}.</p>
-      <ul class="pads">${L.rows.map((r) => `<li>${esc(r.n)}${r.d ? `<b class="tag">NEW ${day(r.d)}</b>` : ""}</li>`).join("")}</ul>`;
-    return sheet;
-  }
   const P = window.PARTNERS;
   const partners = `<section class="folder month" id="m-partners"><button type="button" aria-expanded="false" data-m="partners">
       <div class="folder__tab"><span class="tab-label">CREATORS</span></div>
@@ -155,7 +140,7 @@ function start() {
       ${N.rows.length ? `<div class="table-scroll"><table class="ledger"><thead><tr><th>First paid</th><th>Name</th><th class="num">Paid so far</th></tr></thead><tbody>${N.rows.map(row).join("")}</tbody></table></div>` : `<p class="explain">Nobody yet.</p>`}`;
     return sheet;
   }
-  box.innerHTML = fresh7 + pads + partners + F.filter((f) => f.n).map((f) => `<section class="folder month" id="m-${f.m}">
+  box.innerHTML = fresh7 + partners + F.filter((f) => f.n).map((f) => `<section class="folder month" id="m-${f.m}">
     <button type="button" aria-expanded="false" data-m="${f.m}">
       <div class="folder__tab"><span class="tab-label">${name(f.m).toUpperCase()}</span></div>
       <div class="folder__cover"><div class="front"><span>${f.n ? num(f.n) + " funded" : "Not collected yet"}${f.fresh ? `<b class="tag">${num(f.fresh)} NEW</b>` : ""}</span><span>${f.n ? "$" + num(f.paid) : ""}</span></div></div>
@@ -171,10 +156,10 @@ function start() {
   }
   async function toggle(m) {
     const f = F.find((f) => f.m === m), sec = document.getElementById("m-" + m), btn = sec.querySelector("button");
-    if (m !== "partners" && m !== "launchpads" && m !== "new" && (!f || !f.n)) return;
+    if (m !== "partners" && m !== "new" && (!f || !f.n)) return;
     const old = sec.querySelector(".sheet");
     if (old) { old.remove(); sec.classList.remove("is-open"); btn.setAttribute("aria-expanded", "false"); return; }
-    if (m === "partners" || m === "launchpads" || m === "new") { sec.append(m === "partners" ? partnerSheet() : m === "new" ? newSheet() : padSheet()); sec.classList.add("is-open"); btn.setAttribute("aria-expanded", "true"); return; }
+    if (m === "partners" || m === "new") { sec.append(m === "partners" ? partnerSheet() : newSheet()); sec.classList.add("is-open"); btn.setAttribute("aria-expanded", "true"); return; }
     await load(m);
     const all = window.ARCHIVE[m], sheet = document.createElement("div");
     sheet.className = "sheet";
@@ -198,7 +183,7 @@ function start() {
     draw();
   }
   box.addEventListener("click", (e) => { const b = e.target.closest("button[data-m]"); if (b) toggle(b.dataset.m); });
-  toggle(/^#(new|partners|launchpads|\d{4}-\d\d)$/.test(location.hash) ? location.hash.slice(1) : F[0].m);
+  toggle(/^#(new|partners|\d{4}-\d\d)$/.test(location.hash) ? location.hash.slice(1) : F[0].m);
 }
 </script>
 </body>
