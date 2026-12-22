@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pumpfunded: the archive</title>
+  <meta name="description" content="Everyone pump.fun has funded, by month.">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=Rock+Salt&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261221">
+<style>
+.top { max-width: 1100px; margin: 0 auto 26px; display: flex; justify-content: space-between; align-items: end; gap: 16px; color: #f0e4c8; }
+.top h1 { margin: 0; color: #f0e4c8; }
+.top a { color: #f0e4c8; font-size: 14px; }
+.month { margin-bottom: -6px; }
+.month > button { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; }
+.month > button:focus-visible .tab-label { outline: 2px solid var(--red); }
+.month:nth-child(5n+2) .folder__tab { margin-left: 17%; }
+.month:nth-child(5n+3) .folder__tab { margin-left: 34%; }
+.month:nth-child(5n+4) .folder__tab { margin-left: 51%; }
+.month:nth-child(5n+5) .folder__tab { margin-left: 68%; }
+.month .folder__cover { padding: 14px 22px 18px; }
+.front { display: flex; justify-content: space-between; gap: 16px; font-family: "Special Elite", var(--type); font-size: 17px; color: #3b3222; }
+.month.is-open { margin-bottom: 30px; }
+.month .sheet { margin-top: 14px; cursor: auto; }
+.tools { display: flex; justify-content: space-between; align-items: end; gap: 14px; margin-bottom: 10px; }
+.tools input { width: 180px; max-width: 50%; font-size: 15px; padding: 6px 2px; border: 0; border-bottom: 2px solid var(--ink); background: none; color: var(--ink); }
+.ledger tbody tr { cursor: default; }
+.ledger td.who.anon { font-weight: 400; }
+.pads { list-style: none; margin: 0; padding: 0; columns: 4 170px; column-gap: 28px; }
+.pads li { padding: 7px 0; border-bottom: 1px dashed var(--rule); break-inside: avoid; }
+.ledger tr.grp th { padding-top: 26px; text-align: left; letter-spacing: .1em; font-size: 12px; }
+.ledger tr.grp:first-child th { padding-top: 6px; }
+.lock { max-width: 1100px; margin: 0 auto; display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+.lock input { width: 240px; font-size: 16px; padding: 8px 2px; border: 0; border-bottom: 2px solid #f0e4c8; background: none; color: #f0e4c8; }
+.lock .btn { color: #f0e4c8; border-color: #f0e4c8; background: none; }
+.lock p { width: 100%; margin: 4px 0 0; color: #f0b0a0; font-size: 14px; min-height: 1.2em; }
+.tag { color: var(--red); font-size: 12px; letter-spacing: .1em; margin-left: 10px; }
+@media (max-width: 560px) {
+  .month .folder__tab { margin-left: 0 !important; } .front { font-size: 14px; }
+  .ledger td.who .sub { display: block; margin: 0; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- ink from a fabric ribbon: speckled, slightly rough edges, a little bleed into the paper -->
+  <filter id="ribbon" x="-2%" y="-12%" width="104%" height="124%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="5" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="0.55" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="1" seed="9" result="n2"/>
+    <feColorMatrix in="n2" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 3.25" result="mask"/>
+    <feComposite in="d" in2="mask" operator="in" result="speck"/>
+    <feGaussianBlur in="speck" stdDeviation="0.12"/>
+  </filter>
+</svg>
+
+<main class="desk">
+  <div class="top"><h1>The archive.</h1><a href="index.html">All subjects</a></div>
+  <form id="lock" class="lock" autocomplete="off"><input type="password" aria-label="Password" placeholder="password" autofocus><button type="submit" class="btn">OPEN</button><p role="alert"></p></form>
+  <div id="months"></div>
+</main>
+<div class="cine" aria-hidden="true"><i class="grain"></i></div>
+<script>
+// Data is encrypted (AES-GCM, key from the password by PBKDF2); see .github/scripts/vault.mjs.
+const VAULT = (() => {
+  const te = new TextEncoder(), unb64 = (s) => Uint8Array.from(atob(s.trim()), (c) => c.charCodeAt(0));
+  let key;
+  const get = async (n) => { const r = await fetch(`data/enc/${n}`, { cache: "no-cache" }); if (!r.ok) throw new Error(n); return r.text(); };
+  const dec = async (s) => {
+    const u = unb64(s), pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12) }, key, u.slice(12));
+    return new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  };
+  return {
+    async unlock(pw) {
+      const meta = JSON.parse(await get("meta.json"));
+      if (pw != null) {
+        const base = await crypto.subtle.importKey("raw", te.encode(pw), "PBKDF2", false, ["deriveKey"]);
+        key = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: unb64(meta.salt), iterations: meta.iter }, base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+      } else {
+        const raw = sessionStorage.getItem("archive-key"); if (!raw) return false;
+        key = await crypto.subtle.importKey("raw", unb64(raw), "AES-GCM", true, ["decrypt"]);
+      }
+      if ((await dec(meta.check).catch(() => "")) !== "pumpfunded") { sessionStorage.removeItem("archive-key"); return false; }
+      sessionStorage.setItem("archive-key", btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey("raw", key)))));
+      return true;
+    },
+    run: async (name) => (0, eval)(await dec(await get(name + ".txt"))),
+  };
+})();
+(function () {
+  const form = document.getElementById("lock"), msg = form.querySelector("p");
+  const go = async () => { form.remove(); await Promise.all(["archive", "partners", "launchpads", "archive-new"].map(VAULT.run)); start(); };
+  VAULT.unlock(null).then((ok) => ok && go());
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault(); msg.textContent = "";
+    const ok = await VAULT.unlock(form.querySelector("input").value);
+    if (ok) go(); else { msg.textContent = "Wrong password."; form.querySelector("input").select(); }
+  });
+})();
+function start() {
+  const F = window.FOLDERS.months, box = document.getElementById("months"), PAGE = 50;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  const name = (m) => new Date(m + "-01T00:00Z").toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+  const day = (d) => new Date(d + "T00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  const num = (n) => n.toLocaleString("en-US");
+  const since = new Date(Date.parse(window.FOLDERS.asof) - 6 * 864e5).toISOString().slice(0, 10);
+  const NOTE = {
+    "2026-12": "\u201cby\u201d = first seen on that date, may have started a few days earlier.",
+    "2026-08": "First payout 25 Aug."
+  };
+  const L = window.LAUNCHPADS, seen = new Set();
+  L.rows = L.rows.filter((r) => { const k = r.n.toLowerCase().replace(/[^a-z0-9]/g, ""); return !seen.has(k) && seen.add(k); });
+  const fresh = L.rows.filter((r) => r.d).length;
+  const pads = `<section class="folder month" id="m-launchpads"><button type="button" aria-expanded="false" data-m="launchpads">
+      <div class="folder__tab"><span class="tab-label">LAUNCHPADS</span></div>
+      <div class="folder__cover"><div class="front"><span>${L.rows.length} onboarded</span><span>${fresh ? fresh + " new" : "none new since " + day(L.since)}</span></div></div></button></section>`;
+  function padSheet() {
+    const sheet = document.createElement("div");
+    sheet.className = "sheet";
+    sheet.innerHTML = `<h2 class="sec" style="margin:0 0 10px">LAUNCHPADS</h2><p class="explain">Launchpads built into pump.fun's app. Tracked since ${day(L.since)}.</p>
+      <ul class="pads">${L.rows.map((r) => `<li>${esc(r.n)}${r.d ? `<b class="tag">NEW ${day(r.d)}</b>` : ""}</li>`).join("")}</ul>`;
+    return sheet;
+  }
+  const P = window.PARTNERS;
+  const partners = `<section class="folder month" id="m-partners"><button type="button" aria-expanded="false" data-m="partners">
+      <div class="folder__tab"><span class="tab-label">CREATORS</span></div>
+      <div class="folder__cover"><div class="front"><span>${P.length} known</span><span></span></div></div></button></section>`;
+  function partnerSheet() {
+    const sheet = document.createElement("div");
+    sheet.className = "sheet";
+    const who = (p) => p.x ? `<a href="https://x.com/${encodeURIComponent(p.x)}" target="_blank" rel="noopener">@${esc(p.x)}</a>${p.x.toLowerCase() !== p.h.toLowerCase() ? `<span class="sub">${esc(p.h)}</span>` : ""}` : `<a href="https://pump.fun/profile/${encodeURIComponent(p.h)}" target="_blank" rel="noopener">${esc(p.h)}</a>`;
+    const when = (p) => p.d ? (p.by ? "by " : "") + day(p.d) : p.np ? "not paid" : "\u2014";
+    const src = (p, t) => p.src ? `<a href="${esc(p.src)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t);
+    const groups = [
+      ["PARTNERS, ANNOUNCED", P.filter((p) => p.k === "Partner" && !p.why.startsWith("Own claim")), (p) => src(p, p.why)],
+      ["CREATOR PROGRAM, NOV", P.filter((p) => p.k === "Creator Program"), (p) => src(p, p.why.replace(" in Nov competition", ""))],
+      ["SELF-CLAIMED", P.filter((p) => p.why.startsWith("Own claim")), (p) => src(p, p.why.replace("Own claim, ", ""))],
+    ].filter((g) => g[1].length);
+    sheet.innerHTML = `<h2 class="sec" style="margin:0 0 10px">CREATORS</h2><p class="explain">pump.fun publishes no full list. These are the ones with a source.</p>
+      <div class="table-scroll"><table class="ledger"><thead><tr><th>Name</th><th>Source</th><th>First paid for calls</th></tr></thead><tbody>${groups.map(([t, rows, s]) =>
+        `<tr class="grp"><th colspan="3">${t}</th></tr>` + rows.map((p) => `<tr><td class="who">${who(p)}</td><td>${s(p)}</td><td>${when(p)}</td></tr>`).join("")).join("")}</tbody></table></div>`;
+    return sheet;
+  }
+  const N = window.NEWEST || { rows: [] };
+  const fresh7 = `<section class="folder month" id="m-new"><button type="button" aria-expanded="false" data-m="new">
+      <div class="folder__tab"><span class="tab-label">NEW</span></div>
+      <div class="folder__cover"><div class="front"><span>${N.rows.length ? num(N.rows.length) + " this week" : "none this week"}</span><span></span></div></div></button></section>`;
+  function newSheet() {
+    const sheet = document.createElement("div");
+    sheet.className = "sheet";
+    sheet.innerHTML = `<h2 class="sec" style="margin:0 0 10px">NEW</h2><p class="explain">First paid in the last 7 days.</p>
+      ${N.rows.length ? `<div class="table-scroll"><table class="ledger"><thead><tr><th>First paid</th><th>Name</th><th class="num">Paid so far</th></tr></thead><tbody>${N.rows.map(row).join("")}</tbody></table></div>` : `<p class="explain">Nobody yet.</p>`}`;
+    return sheet;
+  }
+  box.innerHTML = fresh7 + pads + partners + F.filter((f) => f.n).map((f) => `<section class="folder month" id="m-${f.m}">
+    <button type="button" aria-expanded="false" data-m="${f.m}">
+      <div class="folder__tab"><span class="tab-label">${name(f.m).toUpperCase()}</span></div>
+      <div class="folder__cover"><div class="front"><span>${f.n ? num(f.n) + " funded" : "Not collected yet"}${f.fresh ? `<b class="tag">${num(f.fresh)} NEW</b>` : ""}</span><span>${f.n ? "$" + num(f.paid) : ""}</span></div></div>
+    </button></section>`).join("");
+  const load = (m) => new Promise((ok, no) => {
+    if (window.ARCHIVE && window.ARCHIVE[m]) return ok();
+    VAULT.run(`archive-${m}`).then(ok, no);
+  });
+  function row([w, u, x, d, by, paid, , alt]) {
+    const url = x ? "https://x.com/" + encodeURIComponent(x) : u ? "https://pump.fun/profile/" + encodeURIComponent(u) : "https://solscan.io/account/" + w;
+    const label = x ? "@" + x : u || w.slice(0, 4) + "\u2026" + w.slice(-4);
+    return `<tr><td>${by ? "by " : ""}${day(d)}</td><td class="who${u ? "" : " anon"}"><a href="${url}" target="_blank" rel="noopener">${esc(label)}</a>${x && u && x !== u ? `<span class="sub">${esc(u)}</span>` : ""}${alt && alt.length ? `<span class="sub" title="${[w, ...alt].join("\n")}">\u00b7 ${alt.length + 1} wallets</span>` : ""}</td><td class="num">${paid ? "$" + num(paid) : "<$1"}</td></tr>`.replace("</a>", d >= since ? `</a><b class="tag">NEW</b>` : "</a>");
+  }
+  async function toggle(m) {
+    const f = F.find((f) => f.m === m), sec = document.getElementById("m-" + m), btn = sec.querySelector("button");
+    if (m !== "partners" && m !== "launchpads" && m !== "new" && (!f || !f.n)) return;
+    const old = sec.querySelector(".sheet");
+    if (old) { old.remove(); sec.classList.remove("is-open"); btn.setAttribute("aria-expanded", "false"); return; }
+    if (m === "partners" || m === "launchpads" || m === "new") { sec.append(m === "partners" ? partnerSheet() : m === "new" ? newSheet() : padSheet()); sec.classList.add("is-open"); btn.setAttribute("aria-expanded", "true"); return; }
+    await load(m);
+    const all = window.ARCHIVE[m], sheet = document.createElement("div");
+    sheet.className = "sheet";
+    sheet.innerHTML = `<div class="tools"><h2 class="sec" style="margin:0">${name(m).toUpperCase()}</h2><input type="search" placeholder="filter" aria-label="Filter ${name(m)}"></div>
+      ${NOTE[m] ? `<p class="explain">${NOTE[m]}</p>` : ""}
+      <div class="table-scroll"><table class="ledger"><thead><tr><th data-k="3"><button type="button">First paid<span class="arrow"></span></button></th><th>Name</th><th class="num" data-k="5"><button type="button">Paid that month<span class="arrow"></span></button></th></tr></thead><tbody></tbody></table></div>
+      <div class="table-foot"><span></span><button type="button" class="btn">MORE</button></div>`;
+    sec.append(sheet); sec.classList.add("is-open"); btn.setAttribute("aria-expanded", "true");
+    let key = 5, limit = PAGE, q = "";
+    const draw = () => {
+      const list = all.filter((r) => !q || (r[0] + " " + r[1] + " " + r[2] + " " + (r[7] || []).join(" ")).toLowerCase().includes(q))
+        .sort((a, b) => key === 3 ? b[3].localeCompare(a[3]) || b[5] - a[5] : b[5] - a[5]);
+      sheet.querySelector("tbody").innerHTML = list.slice(0, limit).map(row).join("");
+      sheet.querySelector(".table-foot span").textContent = `${num(Math.min(limit, list.length))} of ${num(list.length)}`;
+      sheet.querySelector(".table-foot .btn").hidden = limit >= list.length;
+      sheet.querySelectorAll("th[data-k]").forEach((th) => { const on = +th.dataset.k === key; th.classList.toggle("is-on", on); th.querySelector(".arrow").textContent = on ? "\u2193" : ""; });
+    };
+    sheet.querySelector("input").addEventListener("input", (e) => { q = e.target.value.trim().toLowerCase().replace(/^@/, ""); limit = PAGE; draw(); });
+    sheet.querySelector(".table-foot .btn").addEventListener("click", () => { limit += PAGE * 4; draw(); });
+    sheet.querySelectorAll("th[data-k] button").forEach((b) => b.addEventListener("click", () => { key = +b.parentElement.dataset.k; limit = PAGE; draw(); }));
+    draw();
+  }
+  box.addEventListener("click", (e) => { const b = e.target.closest("button[data-m]"); if (b) toggle(b.dataset.m); });
+  toggle(/^#(new|partners|launchpads|\d{4}-\d\d)$/.test(location.hash) ? location.hash.slice(1) : F[0].m);
+}
+</script>
+</body>
+</html>

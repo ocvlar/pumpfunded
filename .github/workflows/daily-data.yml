@@ -16,10 +16,15 @@ jobs:
         with:
           node-version: 22
       - run: node .github/scripts/update.mjs
+      - run: node .github/scripts/archive.mjs
+        continue-on-error: true
+        env:
+          ARCHIVE_PW: ${{ secrets.ARCHIVE_PW }}
       - name: Commit
         run: |
-          git diff --quiet && exit 0
+          git add data
+          git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Daily data $(date -u +%F)"
+          git commit -m "Daily data $(date -u +%F)"
           git push
